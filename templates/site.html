@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ site.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>{{ site.name }}</h1>
+    <h3>Country: {{ site.country }}</h3>
+    <h3>Year: {{ site.year }}</h3>
+    <img src="{{ site.image_url }}" alt="{{ site.name }}" style="max-width:600px; margin:10px;">
+    <h3>History:</h3>
+    <p>{{ site.history }}</p>
+    <h3>Description:</h3>
+    <p>{{ site.description }}</p>
+    {% if site.visiting_hours %}
+    <h3>Visiting Hours:</h3>
+    <p>{{ site.visiting_hours }}</p>
+    {% endif %}
+    {% if site.ticket_info %}
+    <h3>Ticket Info:</h3>
+    <p>{{ site.ticket_info }}</p>
+    {% endif %}
+    {% if site.website_link %}
+    <h3>Website:</h3>
+    <a href="{{ site.website_link }}" target="_blank">{{ site.website_link }}</a>
+    {% endif %}
+    <br><br>
+    <a href="/">Back to map</a>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>World Heritage Sites</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        #map { height: 600px; width: 100%; margin-top: 10px; }
+        #searchBox { width: 300px; padding: 5px; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <h1>World Heritage Sites</h1>
+    <input type="text" id="searchBox" placeholder="Search by name or country...">
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script>
+        var sites = {{ sites|tojson }};
+        var map = L.map('map').setView([20, 0], 2);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        var markerCluster = L.markerClusterGroup();
+        var markers = [];
+
+        sites.forEach(function(site) {
+    var popupContent = `
+        <div style="text-align:center; max-width:250px;">
+            <h3>${site.name}</h3>
+            <p><b>Country:</b> ${site.country}</p>
+            <img src="${site.image_url}" alt="${site.name}" style="width:200px; height:auto; border-radius:8px; margin-bottom:5px;">
+            <p><b>Year:</b> ${site.year}</p>
+            <p>${site.history}</p>
+            <a href='/site/${encodeURIComponent(site.name)}'>More Details</a>
+        </div>
+    `;
+    var marker = L.marker([site.lat, site.lon]).bindPopup(popupContent);
+    markerCluster.addLayer(marker);
+    markers.push({marker: marker, site: site});
+});
+
+
+        map.addLayer(markerCluster);
+
+        document.getElementById('searchBox').addEventListener('input', function() {
+            var query = this.value.toLowerCase();
+            markerCluster.clearLayers();
+
+            markers.forEach(function(item) {
+                if(item.site.name.toLowerCase().includes(query) || item.site.country.toLowerCase().includes(query)) {
+                    markerCluster.addLayer(item.marker);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
